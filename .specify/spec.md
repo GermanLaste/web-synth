@@ -55,7 +55,8 @@ A desktop user views a real-time oscilloscope and FFT spectrum analyzer rendered
 
 1. **Given** audio is playing, **when** the synth produces sound, **then** the oscilloscope view updates in real time using `requestAnimationFrame`.
 2. **Given** audio is active, **when** frequency content changes, **then** the FFT spectrum display updates and reflects the dominant harmonics.
-3. **Given** the app is idle, **when** no sound is produced, **then** the visualizer remains visible and does not waste CPU rendering unnecessary frames.
+3. **Given** audio is playing, **when** the analyser node becomes available, **then** the visualizer begins rendering without leaving a static black block.
+4. **Given** the app is idle, **when** no sound is produced, **then** the visualizer remains visible and avoids unnecessary redraws.
 
 ---
 
@@ -108,7 +109,7 @@ The synth cleans up audio and rendering resources and informs mobile users that 
 - **FR-005**: The synthesizer MUST include a volume ADSR envelope with independent Attack, Decay, Sustain, and Release controls.
 - **FR-006**: The system MUST include a low-pass filter with adjustable cutoff frequency and resonance (Q) control.
 - **FR-007**: The system MUST include a delay effect with adjustable delay time and feedback controls.
-- **FR-008**: The visualizer MUST render an oscilloscope view and an FFT spectrum analyzer in real time using Canvas.
+- **FR-008**: The visualizer MUST render an oscilloscope view and an FFT spectrum analyzer in real time using Canvas, with time-domain data for waveform tracing and FFT frequency bins for spectrum bars.
 - **FR-009**: The system MUST provide three built-in presets: `Lead 80s`, `Bass Sub`, and `Pad Suave`.
 - **FR-010**: The system MUST allow users to export the current synth configuration as a JSON file.
 - **FR-011**: The system MUST allow users to import a valid JSON configuration and apply it to the synth settings.
@@ -117,6 +118,8 @@ The synth cleans up audio and rendering resources and informs mobile users that 
 - **FR-014**: The visualizer MUST use `requestAnimationFrame` for Canvas updates and avoid unnecessary redraws when idle.
 - **FR-015**: On unload or disposal, the system MUST disconnect all audio nodes, cancel animation frames, and close the `AudioContext`.
 - **FR-016**: The system MUST keep audio graph latency low and avoid using JavaScript timers for audio event scheduling.
+- **FR-017**: The system MUST update the visualizer state when the audio engine is initialized and when active voices change.
+- **FR-018**: The system MUST map physical QWERTY keys to musical notes and document the mapping in the UI.
 
 ### Key Entities
 

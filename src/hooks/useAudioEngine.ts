@@ -9,10 +9,14 @@ export function useAudioEngine() {
   const [config, setConfig] = useState<SynthConfig>(DEFAULT_CONFIG)
   const [error, setError] = useState<string | null>(null)
   const [isInitialized, setIsInitialized] = useState(false)
+  const [analyserNode, setAnalyserNode] = useState<AnalyserNode | null>(null)
+  const [activeVoices, setActiveVoices] = useState(0)
 
   useEffect(() => {
     if (!engineRef.current) {
       engineRef.current = new AudioEngine(initialConfigRef.current)
+      setAnalyserNode(engineRef.current.analyserNode)
+      setActiveVoices(engineRef.current.activeVoices)
       setIsInitialized(true)
     }
 
@@ -32,11 +36,13 @@ export function useAudioEngine() {
   const noteOn = useCallback(async (note: number) => {
     if (!engineRef.current) {
       engineRef.current = new AudioEngine(config)
+      setAnalyserNode(engineRef.current.analyserNode)
       setIsInitialized(true)
     }
     try {
       await engineRef.current.resume()
       engineRef.current.noteOn(note)
+      setActiveVoices(engineRef.current.activeVoices)
     } catch {
       setError('Audio could not be started. Interact with the page and try again.')
     }
@@ -44,6 +50,9 @@ export function useAudioEngine() {
 
   const noteOff = useCallback((note: number) => {
     engineRef.current?.noteOff(note)
+    if (engineRef.current) {
+      setActiveVoices(engineRef.current.activeVoices)
+    }
   }, [])
 
   const loadPreset = useCallback((presetName: string) => {
@@ -74,9 +83,6 @@ export function useAudioEngine() {
   }, [])
 
   const presetList = useMemo(() => PRESETS, [])
-
-  const analyserNode = engineRef.current?.analyserNode ?? null
-  const activeVoices = engineRef.current?.activeVoices ?? 0
 
   return {
     config,
