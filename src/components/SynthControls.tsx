@@ -74,18 +74,19 @@ export function SynthControls({
 
   return (
     <section className="space-y-6 rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-lg backdrop-blur-xl">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:flex-wrap">
         <div>
           <p className="text-sm uppercase tracking-[0.3em] text-slate-500">Preset</p>
           <h2 className="text-2xl font-semibold text-slate-900">Synth Profile</h2>
         </div>
         <div className="flex flex-wrap gap-3">
           <select
+            aria-label="Preset"
             value={activePresetName}
             onChange={(event) => onLoadPreset(event.target.value)}
             className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-sky-400"
           >
-            <option value="Custom">Custom</option>
+            <option value="Custom" disabled>Custom</option>
             {presets.map((preset) => (
               <option key={preset.name} value={preset.name}>
                 {preset.name}
@@ -112,11 +113,12 @@ export function SynthControls({
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-4">
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">Waveform</label>
             <select
+              aria-label="Waveform"
               value={config.waveform}
               onChange={(event) => handleInput('waveform', event.target.value as SynthConfig['waveform'])}
               className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm outline-none focus:border-sky-400"
@@ -133,13 +135,14 @@ export function SynthControls({
               <div key={field} className="space-y-2">
                 <div className="flex items-center justify-between text-sm text-slate-600">
                   <span>{field.toUpperCase()}</span>
-                  <span>{config.adsr[field].toFixed(2)}s</span>
+                  <span>{field === 'sustain' ? Math.round(config.adsr[field] * 100) + '%' : config.adsr[field].toFixed(2) + 's'}</span>
                 </div>
                 <input
                   type="range"
                   min={field === 'sustain' ? 0 : 0}
                   max={field === 'sustain' ? 1 : 1}
                   step={0.01}
+                  aria-label={field}
                   value={config.adsr[field]}
                   onChange={(event) => handleAdsR(field, Number(event.target.value))}
                   className="w-full accent-sky-500"
@@ -162,6 +165,7 @@ export function SynthControls({
                 min="100"
                 max="10000"
                 step="1"
+                aria-label="Cutoff"
                 value={config.filter.cutoff}
                 onChange={(event) => handleFilter('cutoff', Number(event.target.value))}
                 className="w-full accent-sky-500"
@@ -175,6 +179,7 @@ export function SynthControls({
                 min="0.5"
                 max="10"
                 step="0.1"
+                aria-label="Resonance"
                 value={config.filter.resonance}
                 onChange={(event) => handleFilter('resonance', Number(event.target.value))}
                 className="w-full accent-sky-500"
@@ -194,6 +199,7 @@ export function SynthControls({
                 min="0"
                 max="0.75"
                 step="0.01"
+                aria-label="Delay time"
                 value={config.delay.time}
                 onChange={(event) => handleDelay('time', Number(event.target.value))}
                 className="w-full accent-sky-500"
@@ -207,6 +213,7 @@ export function SynthControls({
                 min="0"
                 max="0.95"
                 step="0.01"
+                aria-label="Feedback"
                 value={config.delay.feedback}
                 onChange={(event) => handleDelay('feedback', Number(event.target.value))}
                 className="w-full accent-sky-500"
@@ -226,18 +233,13 @@ export function SynthControls({
           min="0"
           max="1"
           step="0.01"
+          aria-label="Master volume"
           value={config.masterVolume}
           onChange={(event) => handleInput('masterVolume', Number(event.target.value))}
           className="w-full accent-sky-500"
         />
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
-        <h3 className="text-sm font-semibold text-slate-900">Keyboard mapping</h3>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Use the QWERTY row and adjacent keys to play notes. Common mapping includes `Z S X D C V G B H N J M` for a single octave, and `Q 2 W 3 E R 5 T 6 Y 7 U` for a higher octave.
-        </p>
-      </div>
     </section>
   )
 }

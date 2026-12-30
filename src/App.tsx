@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
-import { DesktopWarning } from './components/DesktopWarning'
+import { useMemo } from 'react'
+import { Keyboard } from './components/Keyboard'
 import { SynthControls } from './components/SynthControls'
 import { Visualizer } from './components/Visualizer'
 import { VoiceStatus } from './components/VoiceStatus'
 import { useAudioEngine } from './hooks/useAudioEngine'
-import { useKeyboard } from './hooks/useKeyboard'
 import { PRESETS } from './audio/utils'
 
 function App() {
@@ -21,19 +20,6 @@ function App() {
     activeVoices,
     error,
   } = useAudioEngine()
-
-  const [isMobile, setIsMobile] = useState(false)
-
-  useEffect(() => {
-    const checkMobile = () => {
-      const mobileUserAgent = /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent)
-      setIsMobile(mobileUserAgent || window.innerWidth < 820)
-    }
-
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
 
   const presetName = useMemo(() => {
     return PRESETS.some((preset) => preset.name === config.presetName)
@@ -74,28 +60,22 @@ function App() {
     loadPreset(name)
   }
 
-  useKeyboard(!isMobile, noteOn, noteOff)
-
   return (
     <main className="min-h-screen px-4 py-6 text-slate-900 sm:px-6 lg:px-10">
-      <div className="mx-auto flex max-w-7xl flex-col gap-8">
-        <header className="space-y-4">
-          <div className="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-lg backdrop-blur-xl">
-            <p className="text-sm uppercase tracking-[0.3em] text-slate-500">Web Synthesizer</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
-              Desktop polyphonic synth with Web Audio and Canvas visualization
-            </h1>
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
-              Play with a physical QWERTY keyboard, shape sound with ADSR, filter and delay,
-              and visualize the waveform and FFT spectrum in real time.
+      <div className="mx-auto flex max-w-7xl flex-col gap-5">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Web Synth</h1>
+            <p className="mt-2 text-sm text-slate-600">
+              Hold the keys below or play with your keyboard. Try Z + C + B for a C major chord.
             </p>
           </div>
+          <VoiceStatus activeVoices={activeVoices} limitReached={activeVoices >= 8} />
         </header>
 
-        <DesktopWarning visible={isMobile} />
-
-        <section className="grid gap-6 xl:grid-cols-[1.3fr_0.9fr]">
-          <div className="space-y-6">
+        <Keyboard noteOn={noteOn} noteOff={noteOff} />
+        <section className="grid items-start gap-5 lg:grid-cols-[1.3fr_0.9fr]">
+          <div className="min-w-0 max-lg:order-last">
             <SynthControls
               config={config}
               presets={presetList}
@@ -106,7 +86,6 @@ function App() {
               onImport={handleImport}
               errorMessage={error}
             />
-            <VoiceStatus activeVoices={activeVoices} limitReached={activeVoices >= 8} />
           </div>
           <Visualizer analyserNode={analyserNode} active={activeVoices > 0} />
         </section>

@@ -5,6 +5,7 @@ import type { SynthConfig } from '../audio/types'
 
 export function useAudioEngine() {
   const engineRef = useRef<AudioEngine | null>(null)
+  const pending = useRef(new Map<number, symbol>())
   const initialConfigRef = useRef<SynthConfig>(DEFAULT_CONFIG)
   const [config, setConfig] = useState<SynthConfig>(DEFAULT_CONFIG)
   const [error, setError] = useState<string | null>(null)
@@ -34,21 +35,23 @@ export function useAudioEngine() {
   }, [config])
 
   const noteOn = useCallback(async (note: number) => {
-    if (!engineRef.current) {
-      engineRef.current = new AudioEngine(config)
-      setAnalyserNode(engineRef.current.analyserNode)
-      setIsInitialized(true)
-    }
+    const engine = engineRef.current
+    if (!engine) return
+    const token = Symbol()
+    pending.current.set(note, token)
     try {
-      await engineRef.current.resume()
-      engineRef.current.noteOn(note)
-      setActiveVoices(engineRef.current.activeVoices)
+      await engine.resume()
+      // A quick tap can end before the browser unlocks audio.
+      if (engine !== engineRef.current || pending.current.get(note) !== token) return
+      engine.noteOn(note)
+      setActiveVoices(engine.activeVoices)
     } catch {
       setError('Audio could not be started. Interact with the page and try again.')
     }
-  }, [config])
+  }, [])
 
   const noteOff = useCallback((note: number) => {
+    pending.current.delete(note)
     engineRef.current?.noteOff(note)
     if (engineRef.current) {
       setActiveVoices(engineRef.current.activeVoices)

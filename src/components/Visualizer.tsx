@@ -92,11 +92,11 @@ export function Visualizer({ analyserNode, active }: VisualizerProps) {
   }, [analyserNode, active])
 
   return (
-    <section className="grid gap-4 lg:grid-cols-2">
-      <div className="rounded-3xl border border-slate-200 bg-slate-950/90 p-4 shadow-sm">
-        <div className="mb-3 flex items-center justify-between text-sm text-slate-300">
+    <section className="grid min-w-0 grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-1">
+      <div className="rounded-3xl border border-slate-200 min-w-0 bg-slate-950/90 p-3 sm:p-4 shadow-sm">
+        <div className="mb-3 flex items-center justify-between text-xs sm:text-sm text-slate-300">
           <span>Oscilloscope</span>
-          <span>{active ? 'Live' : 'Idle'}</span>
+          <span className="hidden sm:inline">{active ? 'Live' : 'Idle'}</span>
         </div>
         <canvas
           ref={waveformRef}
@@ -105,10 +105,10 @@ export function Visualizer({ analyserNode, active }: VisualizerProps) {
           className="w-full rounded-2xl bg-slate-950"
         />
       </div>
-      <div className="rounded-3xl border border-slate-200 bg-slate-950/90 p-4 shadow-sm">
-        <div className="mb-3 flex items-center justify-between text-sm text-slate-300">
+      <div className="rounded-3xl border border-slate-200 min-w-0 bg-slate-950/90 p-3 sm:p-4 shadow-sm">
+        <div className="mb-3 flex items-center justify-between text-xs sm:text-sm text-slate-300">
           <span>Spectrum FFT</span>
-          <span>{active ? 'Dynamic' : 'Static'}</span>
+          <span className="hidden sm:inline">{active ? 'Dynamic' : 'Static'}</span>
         </div>
         <canvas
           ref={spectrumRef}
