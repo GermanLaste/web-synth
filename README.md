@@ -4,6 +4,8 @@ Sintetizador polifónico de dos octavas para teclado, mouse y pantalla táctil. 
 
 ![Web Synth con un acorde de do mayor, el osciloscopio y el espectro en vivo](./preview.png)
 
+[Abrir Web Synth en el navegador](https://web-synth-sigma.vercel.app/)
+
 ## Probá un acorde
 
 Mantené presionadas **Z + C + B** para tocar do mayor. Soltá las teclas, elegí **Pad Suave** y repetí el acorde para escuchar cómo cambia el ataque. En el celular podés tocar las teclas directamente en pantalla.
