@@ -97,6 +97,10 @@ export default function App() {
           <output>{Math.round(volume*100)}%</output>
         </div>
         <button title="Cómo tocar" aria-label="Cómo tocar" className="help" onClick={()=>setHelp(true)}><Icon name="question" size={21}/></button>
+        <a className="github-profile" href="https://github.com/GermanLaste" target="_blank" rel="noopener noreferrer"
+          title="Germán Laste en GitHub" aria-label="@GermanLaste en GitHub (se abre en otra pestaña)">
+          <Icon name="github" size={21}/><span>@GermanLaste</span>
+        </a>
       </div>
     </header>
 

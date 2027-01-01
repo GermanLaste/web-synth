@@ -11,6 +11,7 @@ Este documento reúne el alcance vigente. Las especificaciones antiguas de `.spe
 ### Interpretación y MIDI
 
 - La pantalla inicial permite tocar sin registro y sin pedir permisos. Activar el audio con el primer gesto. Mostrar una ayuda breve y controles de volumen, silencio y pantalla completa.
+- La cabecera enlaza al [perfil de Germán Laste en GitHub](https://github.com/GermanLaste) en una pestaña nueva. En pantallas angostas se conserva el ícono con su nombre accesible.
 - El mapa de las dos octavas usa **Z S X D C V G B H N J M** y **Q 2 W 3 E R 5 T 6 Y 7 U**. Z arranca en C4 y Q en C5. La transposición de octava afecta al teclado de computadora y su vista. Respetar las alturas recibidas por MIDI.
 - Soportar acordes, multitáctil, arrastre sobre las teclas y liberación por puntero. Evitar notas colgadas al abrir un diálogo, perder el foco, ocultar la pestaña o desconectar el controlador. Si dos entradas sostienen la misma nota, soltar una debe conservar la otra.
 - Solicitar Web MIDI al pulsar **Conectar MIDI**, sin SysEx. Manejar espera sin dispositivo, cambio de puertos, permisos denegados y navegadores incompatibles. Recibir Note On con velocidad, Note Off y Note On de velocidad cero. Procesar CC64, CC120, CC121 y CC123 por dispositivo y canal.
@@ -61,7 +62,7 @@ El 1 de enero de 2027 se integró `feat/websynth-piano-midi` en `main` desde la 
 - Edge en escritorio y móvil emulado. Se inspeccionaron el diseño y la biblioteca y se corrigió el cambio rápido al rango de 25 teclas.
 - Audio renderizado en contexto offline de Edge a 48 kHz. Señal de los nueve presets, límite de voces, corte de emergencia y validación JSON.
 - Entradas simuladas de MIDI, pedal y desconexión. Prueba integrada de acorde, cambio de preset, conexión virtual, guardado, recuperación, enlace prellenado y lectura de una respuesta simulada de GitHub.
-- El 1 de enero de 2027 pasaron las siete pruebas de `npm test` en Edge. Incluyen el límite MIDI 127 a +3 octavas, la cancelación del arrastre y del pedal con Esc, la vuelta del analizador al silencio, la interrupción de la preescucha, la desconexión MIDI y la validación de publicaciones.
+- Las ocho pruebas de `npm test` en Edge cubren el acceso al perfil de GitHub en escritorio y móvil, el límite MIDI 127 a +3 octavas, la cancelación del arrastre y del pedal con Esc, la vuelta del analizador al silencio, la interrupción de la preescucha, la desconexión MIDI y la validación de publicaciones.
 
 **Comprobado en producción**
 

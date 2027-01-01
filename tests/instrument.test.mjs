@@ -34,6 +34,18 @@ async function instrument(t, init) {
 const held = page => page.locator('.key[aria-pressed=true]').evaluateAll(keys =>
   keys.map(key => Number(key.dataset.note)))
 
+test('El perfil de GitHub se puede abrir desde la cabecera en escritorio y celular', async t => {
+  const page = await instrument(t)
+  const profile = page.locator('header').getByRole('link', { name: /@GermanLaste en GitHub/ })
+  assert.equal(await profile.getAttribute('href'), 'https://github.com/GermanLaste')
+  assert.equal(await profile.getAttribute('target'), '_blank')
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    await profile.click({ trial: true })
+    assert.ok(await page.locator('header').evaluate(el => el.scrollWidth <= el.clientWidth))
+  }
+})
+
 test('El rango de 49 teclas a +3 termina en una tecla válida y mantiene los atajos', async t => {
   const page = await instrument(t)
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Subir octava' }).click()

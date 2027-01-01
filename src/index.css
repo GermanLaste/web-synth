@@ -48,7 +48,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role=slider]:focu
   border:1px solid #32383e;border-radius:9px;
   padding:10px 15px;background:#171b1f;color:#edf1f3
 }
-.midi span{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.midi span{max-width:min(220px,18vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .midi b{display:none}
 .midi[aria-pressed=true]{color:var(--mint);border-color:#5be5c16e}
 .tools .volume{gap:10px}
@@ -63,6 +63,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role=slider]:focu
 .volume input::-moz-range-thumb{background:var(--mint);border:0}
 .volume output{color:#c4cdd3;font-size:13px;font-variant-numeric:tabular-nums;min-width:32px}
 .top .help{color:var(--muted)}
+.github-profile{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-width:32px;min-height:36px;border-radius:7px;color:#c7ced5;
+  font-size:13px;transition:color .16s
+}
+.github-profile:hover,.github-profile:focus-visible{color:var(--mint)}
 .stage{
   display:flex;flex-direction:column;position:relative;isolation:isolate;flex:auto;
   border-radius:var(--radius);overflow:hidden;background:#080c0f;

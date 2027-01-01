@@ -51,6 +51,6 @@ Para usar MIDI necesitás un navegador compatible y una página servida desde lo
 | --- | --- |
 | `npm run lint` | Revisa el código con oxlint. |
 | `npm run build` | Comprueba los tipos y genera la versión de producción en `dist/` con Vite. |
-| `npm test` | Compila, abre una vista previa local y ejecuta las [siete pruebas de navegador](./tests/instrument.test.mjs) con Playwright. |
+| `npm test` | Compila, abre una vista previa local y ejecuta las [pruebas de navegador](./tests/instrument.test.mjs) con Playwright. |
 
 Las pruebas usan la instalación local de Edge. Para ejecutarlas con Chrome, configurá `BROWSER_CHANNEL=chrome`. Simulan un dispositivo MIDI y respuestas de GitHub. No requieren credenciales ni publican presets.

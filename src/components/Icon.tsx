@@ -16,7 +16,7 @@ const paths = {
   chevron: 'M6 9l6 6 6-6',
   book: 'M3 4v16M7.5 4v16M12 7v13M15 4l5.5 15.5',
   reset: 'M3.5 5v5.5H9M4 10a8.5 8.5 0 1 1 .8 6',
-  github: 'M9 21v-3c0-1 .2-1.65.7-2.1-3-.33-6.2-1.45-6.2-6.3a5.1 5.1 0 0 1 1.45-3.65C4.6 5 4.6 3.4 5.1 2.3c0 0 1.2-.4 3.9 1.45q3-.8 6 0c2.7-1.85 3.9-1.45 3.9-1.45.5 1.1.5 2.7.15 3.65A5.1 5.1 0 0 1 20.5 9.6c0 4.85-3.2 6-6.2 6.3.5.45.7 1 .7 2.1v3M9 19.2c-3 .95-4.3-.75-4.9-1.6Q3.4 16.4 2 16.5',
+  github: 'M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.73.08-.71.08-.71 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.73-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.46-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.32 3.19 1.19a11.1 11.1 0 0 1 5.81 0c2.21-1.51 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.08a4.48 4.48 0 0 1 1.19 3.12c0 4.45-2.7 5.43-5.29 5.72.42.36.79 1.06.79 2.14v3.23c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z',
   left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6',
   midi: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM10 21.5V18h4v3.5M6 12h.1m1.6-4.2h.1M12 6h.1m4.1 1.8h.1M18 12h.1',
   volume: 'M3 9h4l5-4v14l-5-4H3ZM16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14',
@@ -32,7 +32,8 @@ const paths = {
 }
 export type IconName = keyof typeof paths
 export function Icon({name, size=18}: {name:IconName, size?:number}) {
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"
+  const filled = name === 'github'
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'}
+    stroke={filled ? 'none' : 'currentColor'} strokeLinecap="round" strokeLinejoin="round"
     strokeWidth={name === 'falls' ? 3 : 1.8}><path d={paths[name]}/></svg>
 }
