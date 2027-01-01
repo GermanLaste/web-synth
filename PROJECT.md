@@ -49,10 +49,11 @@ Este documento reúne el alcance vigente. Las especificaciones antiguas de `.spe
 | Geometría y visualización | `src/layout.ts`, `src/components/Cascade.tsx`, `src/components/Visualizer.tsx` |
 | Biblioteca | `src/library.ts`, `src/components/Library.tsx`, `src/library.css` |
 | Diseño | `src/index.css`, `src/mobile.css`, `public/lake.jpg` y Space Grotesk con licencia OFL |
+| Pruebas de navegador | `tests/instrument.test.mjs` con Node, Playwright y Vite |
 
 ## Verificación y continuación del trabajo
 
-Estado del 1 de enero de 2027 en la rama `feat/websynth-piano-midi`. Base de trabajo `a9046a9`. El destino de producción es [WebSynth en Vercel](https://web-synth-sigma.vercel.app/), conectado a `main`. Verificar el estado de las ramas antes de integrar.
+La rama `feat/websynth-piano-midi` parte de `a9046a9`. El proyecto de [WebSynth en Vercel](https://web-synth-sigma.vercel.app/) está conectado a `main`.
 
 **Comprobado localmente**
 
@@ -60,11 +61,13 @@ Estado del 1 de enero de 2027 en la rama `feat/websynth-piano-midi`. Base de tra
 - Edge en escritorio y móvil emulado. Se inspeccionaron el diseño y la biblioteca y se corrigió el cambio rápido al rango de 25 teclas.
 - Audio renderizado en contexto offline de Edge a 48 kHz. Señal de los nueve presets, límite de voces, corte de emergencia y validación JSON.
 - Entradas simuladas de MIDI, pedal y desconexión. Prueba integrada de acorde, cambio de preset, conexión virtual, guardado, recuperación, enlace prellenado y lectura de una respuesta simulada de GitHub.
+- El 1 de enero de 2027 pasaron las siete pruebas de `npm test` en Edge. Incluyen el límite MIDI 127 a +3 octavas, la cancelación del arrastre y del pedal con Esc, la vuelta del analizador al silencio, la interrupción de la preescucha, la desconexión MIDI y la validación de publicaciones.
+- La vista previa protegida de Vercel pidió iniciar sesión. Desde la compilación local, Comunidad obtuvo HTTP 200 y una lista vacía de GitHub. El enlace de compartir conservó el título y el JSON hasta el inicio de sesión. No se envió ningún issue.
 
 **Próximas comprobaciones**
 
-1. Abrir la vista previa de la rama en Vercel. Verificar la consulta real de Comunidad y la apertura del formulario de GitHub. Para probar sin publicar, cerrar el formulario antes de confirmar. No se creó ningún issue de prueba.
+1. Verificar la publicación en producción y, con una sesión abierta de GitHub, revisar el formulario de publicación sin enviarlo.
 2. Probar en pantalla táctil y con un controlador MIDI físico cuando estén disponibles. Evaluar de oído los pianos, especialmente en registros extremos. Los objetivos de 60 FPS y menos de 20 ms de latencia requieren mediciones en hardware real.
-3. Repetir `npm run lint` y `npm run build` si cambia el código. Integrar en `main` sin sobrescribir cambios ajenos y verificar el despliegue de producción. Actualizar esta sección al cerrar cada comprobación.
+3. Si cambia el código, repetir `npm run lint` y `npm test`. Este último incluye `npm run build`. Actualizar esta sección al cerrar cada comprobación.
 
 Mantener los requisitos y criterios de prueba en este documento al modificar el producto.

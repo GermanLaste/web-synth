@@ -5,17 +5,17 @@ type Props = {
   held: number[]
   letters: boolean
   press: (input:number,note:number,velocity?:number)=>void
+  slide: (input:number,note?:number)=>void
   release: (input:number)=>void
 }
-export function Keyboard({ keys, held, letters, press, release }:Props) {
+export function Keyboard({ keys, held, letters, press, slide, release }:Props) {
   const focusId = -99
   return <div className="piano" role="group" aria-label="Teclado de piano"
     onContextMenu={e => e.preventDefault()}
     onPointerMove={e => {
       if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
       const button = document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLButtonElement>('[data-note]')
-      if (button && e.currentTarget.contains(button)) press(e.pointerId,Number(button.dataset.note))
-      else release(e.pointerId)
+      slide(e.pointerId, button && e.currentTarget.contains(button) ? Number(button.dataset.note) : undefined)
     }}
     onPointerUp={e => release(e.pointerId)} onPointerCancel={e => release(e.pointerId)}
     onLostPointerCapture={e => release(e.pointerId)}>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SynthConfig } from '../audio/types'
 import { PRESETS } from '../audio/utils'
 import {
@@ -111,11 +111,22 @@ export function Library({ mode, config, onClose, onLoad, onPreview, onStopPrevie
     }
   }, [view, tab])
 
-  function stop() {
+  const stop = useCallback(() => {
     window.clearTimeout(timer.current)
     if (playing !== null) onStopPreview()
     setPlaying(null)
-  }
+  }, [playing, onStopPreview])
+
+  useEffect(() => {
+    if (playing === null) return
+    const checkVisibility = () => { if (document.hidden) stop() }
+    window.addEventListener('blur', stop)
+    document.addEventListener('visibilitychange', checkVisibility)
+    return () => {
+      window.removeEventListener('blur', stop)
+      document.removeEventListener('visibilitychange', checkVisibility)
+    }
+  }, [playing, stop])
 
   function preview(id: string, sound: SynthConfig) {
     stop()

@@ -10,7 +10,8 @@ export type DisplayOptions = {
 }
 export const defaults: DisplayOptions = { scene:'Lago', speed:1, particles:true, labels:false, range:'Auto', letters:true }
 export function pianoKeys(octave:number, range:number) {
-  const start = range === 88 ? 21 : (range === 49 ? 48 : 60) + 12 * octave
+  // At +3 a 49-key view would run past MIDI 127. End on G9 instead.
+  const start = range === 88 ? 21 : Math.min(128 - range, (range === 49 ? 48 : 60) + 12 * octave)
   const letters = new Map(Object.entries(KEYBOARD_MAPPING).map(([letter, n]) => [n + octave*12, letter.toUpperCase()]))
   const whites = range === 88 ? 52 : range === 49 ? 29 : 15
   let count = 0

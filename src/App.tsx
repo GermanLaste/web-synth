@@ -123,7 +123,7 @@ export default function App() {
         {warning && !dismissed && <button className="notice" role="alert" onClick={()=>setDismissed(true)}>{warning}<Icon name="close"/></button>}
         {outOfRange.length>0 && <output className="outside">{outOfRange.map(getNoteName).join(' · ')} fuera de vista</output>}
       </section>
-      <Keyboard keys={keys} held={held} letters={display.letters} press={inputs.press} release={inputs.release}/>
+      <Keyboard keys={keys} held={held} letters={display.letters} press={inputs.press} slide={inputs.slide} release={inputs.release}/>
     </div>
     <SynthControls config={session?.sound??config} original={original} set={setConfig} load={load} save={()=>library('save')}
       share={()=>library('share')} display={display} setDisplay={setDisplay} analyser={audio.analyserNode} playing={audio.activeVoices>0}/>

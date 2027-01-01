@@ -24,6 +24,9 @@ npm ci
 npm run dev
 npm run lint
 npm run build
+npm test
 ```
+
+Para ejecutar las pruebas, instalá Edge o usá Chrome con la variable de entorno `BROWSER_CHANNEL=chrome`. `npm test` compila el proyecto y abre una vista previa local temporal. Las pruebas usan MIDI simulado y una copia de ejemplo del catálogo de GitHub. No necesitan credenciales ni publican presets.
 
 Para probar MIDI usá localhost o HTTPS y un navegador con Web MIDI. Para tocar sin controlador no hace falta habilitar ese permiso.

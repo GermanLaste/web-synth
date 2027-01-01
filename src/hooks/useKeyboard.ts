@@ -26,6 +26,8 @@ function createControls(
   // Several contacts may share a voice. Keep ownership even after key-up
   // while a pedal is holding the note, so disconnections release only their notes.
   const contacts = new Map<Key, Contact>()
+  // A drag may leave the keyboard and come back, but must never resume after panic.
+  const gestures = new Set<number>()
   const pedals = new Set<string>()
   const sustained = (scope: string) => pedals.has('latch') || pedals.has('space') || pedals.has(scope)
   const canPlay = () => !options.current.blocked && !document.hidden
@@ -89,6 +91,7 @@ function createControls(
   }
 
   function stop() {
+    gestures.clear()
     contacts.clear()
     pedals.clear()
     setHeld([])
@@ -128,11 +131,12 @@ function createControls(
     if (!canPlay() || event.ctrlKey || event.metaKey || event.altKey ||
         event.defaultPrevented || event.isComposing) return
     if (event.target instanceof HTMLElement &&
-        event.target.closest('textarea, select, input:not([type="range"]), [contenteditable], dialog')) return
+        event.target.closest('textarea, input:not([type="range"]), [contenteditable], dialog')) return
     if (event.key === 'Escape') {
       if (!event.repeat) stop()
       return
     }
+    if (event.target instanceof HTMLSelectElement) return
     if (event.code === 'Space' || event.key === ' ') {
       event.preventDefault()
       if (!event.repeat) pedal('space', true)
@@ -150,7 +154,21 @@ function createControls(
   }
 
   return {
-    press, release, stop, keyDown, keyUp, receive, detach,
+    press(id: number, note: number, velocity?: number) {
+      if (!canPlay()) return
+      gestures.add(id)
+      press(id, note, velocity)
+    },
+    slide(id: number, note?: number) {
+      if (!gestures.has(id)) return
+      if (note === undefined) release(id)
+      else press(id, note)
+    },
+    release(id: number) {
+      gestures.delete(id)
+      release(id)
+    },
+    stop, keyDown, keyUp, receive, detach,
     toggleSustain: () => pedal('latch', !pedals.has('latch')),
     unlock: () => options.current.unlock(),
   }
@@ -161,7 +179,7 @@ export function useKeyboard(options: KeyboardOptions) {
   const [held, setHeld] = useState<number[]>([])
   const [sustain, setSustain] = useState(false)
   const controls = useMemo(() => createControls(latest, setHeld, setSustain), [])
-  const { press, release, toggleSustain, stop, keyDown, keyUp, receive, detach, unlock } = controls
+  const { press, slide, release, toggleSustain, stop, keyDown, keyUp, receive, detach, unlock } = controls
   const midi = useMidi(unlock, receive, detach)
 
   useLayoutEffect(() => {
@@ -187,5 +205,5 @@ export function useKeyboard(options: KeyboardOptions) {
     }
   }, [keyDown, keyUp, stop])
 
-  return { held, press, release, sustain, toggleSustain, stop, ...midi }
+  return { held, press, slide, release, sustain, toggleSustain, stop, ...midi }
 }
