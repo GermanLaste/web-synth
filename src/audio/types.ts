@@ -1,4 +1,5 @@
 export type Waveform = 'sine' | 'square' | 'sawtooth' | 'triangle'
+export type Instrument = 'grand' | 'upright' | 'felt' | 'electric' | 'synth'
 
 export interface ADSR {
   attack: number
@@ -18,6 +19,11 @@ export interface DelaySettings {
 }
 
 export interface SynthConfig {
+  model: Instrument
+  brightness: number
+  body: number
+  reverb: number
+  echo: number
   waveform: Waveform
   adsr: ADSR
   filter: FilterSettings
@@ -32,11 +38,6 @@ export interface SynthPreset extends SynthConfig {
 }
 
 export interface SynthExportPayload {
-  version: '1.0'
+  version: '2.0'
   config: SynthConfig
-}
-
-export interface VoiceState {
-  note: number
-  active: boolean
 }

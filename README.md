@@ -1,34 +1,29 @@
-# Web Synth
+# WebSynth
 
-Sintetizador polifónico de dos octavas para teclado, mouse y pantalla táctil. Cada nota se genera en el navegador con Web Audio, sin muestras pregrabadas.
+Piano MIDI y sintetizador polifónico para el navegador. Tocá con el teclado de la compu, la pantalla, el mouse o un controlador MIDI. Cada nota deja una estela que sube desde su tecla.
 
-![Web Synth con un acorde de do mayor, el osciloscopio y el espectro en vivo](./preview.png)
+[Abrir la versión publicada](https://web-synth-sigma.vercel.app/) · [Requisitos y pruebas](./PROJECT.md)
 
-[Abrir Web Synth en el navegador](https://web-synth-sigma.vercel.app/)
+## Para empezar
 
-## Probá un acorde
+1. Mantené **Z + C + B** para tocar un do mayor. Usá **Espacio** como pedal y **Esc** para silenciar las voces.
+2. Elegí un sonido en **Preset** o escuchá los nueve sonidos en **Biblioteca**. Arrastrá las perillas y usá doble clic para restablecer un valor.
+3. Entrá en **Cascada** para ajustar la velocidad, las partículas, la escena o el rango de teclas.
+4. **Guardar preset** conserva tu sonido en este navegador. Usá **Biblioteca** para importar o exportar JSON y para acceder a la comunidad.
 
-Mantené presionadas **Z + C + B** para tocar do mayor. Soltá las teclas, elegí **Pad Suave** y repetí el acorde para escuchar cómo cambia el ataque. En el celular podés tocar las teclas directamente en pantalla.
+## Compartir
 
-| Octava | Teclas de do a si |
-| --- | --- |
-| C4–B4 | Z S X D C V G B H N J M |
-| C5–B5 | Q 2 W 3 E R 5 T 6 Y 7 U |
+**Compartir** prepara una publicación pública en GitHub. Revisá y confirmá el issue con tu cuenta sin modificar el título ni el bloque JSON. Al volver, buscá el preset en **Biblioteca → Comunidad**. Podés retirarlo cerrando el issue. El historial sigue siendo público.
 
-## Cómo funciona
+## Desarrollo
 
-- El [motor de audio](./src/audio/engine.ts) administra hasta ocho voces simultáneas. Al tocar una novena nota, libera la voz activa más antigua.
-- Cada voz combina oscilador, filtro y envolvente ADSR. Probá mover el corte del filtro mientras sostenés una nota y mirá qué frecuencias desaparecen.
-- El [visualizador](./src/components/Visualizer.tsx) dibuja la onda y el espectro en dos canvas. Al soltar la última nota, conserva el último cuadro.
-- **Export JSON** guarda los parámetros del sonido. **Import JSON** permite recuperarlos en otra sesión.
-
-## Desarrollo local
-
-React, TypeScript, Tailwind CSS y Vite. Probado con Node.js 20.19.6 y npm.
+React, TypeScript, Vite y Web Audio. Node 20.19.6 y npm.
 
 ```sh
 npm ci
 npm run dev
+npm run lint
+npm run build
 ```
 
-Corré `npm run lint` y `npm run build` para validar los cambios. El proyecto incluye [criterios de rendimiento y manejo de recursos](./.specify/memory/constitution.md).
+Para probar MIDI usá localhost o HTTPS y un navegador con Web MIDI. Para tocar sin controlador no hace falta habilitar ese permiso.

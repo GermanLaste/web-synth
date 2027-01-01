@@ -1,59 +1,42 @@
-import { KEYBOARD_MAPPING } from '../audio/utils'
-import { useKeyboard, type NoteHandler } from '../hooks/useKeyboard'
+import type { Keys } from '../layout'
 
-const notes = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
-const keys = Object.entries(KEYBOARD_MAPPING).sort((a, b) => a[1] - b[1])
-
-export function Keyboard({ noteOn, noteOff }: { noteOn: NoteHandler; noteOff: NoteHandler }) {
-  const { held, press, release } = useKeyboard(noteOn, noteOff)
-
-  return (
-    <div role="group" aria-label="Piano" className="flex select-none flex-col gap-2 rounded-2xl bg-slate-900 p-2 sm:flex-row sm:gap-0.5 sm:p-3">
-      {[0, 1].map(octave => (
-        <div key={octave} className="relative flex flex-1 gap-0.5">
-          {keys.slice(octave * 12, octave * 12 + 12).map(([key, note], i) => {
-            const sharp = notes[i].includes('♯')
-            const label = notes[i] + (octave + 4)
-            const down = held.includes(note)
-            const shape = sharp
-              ? 'absolute top-0 z-10 h-[60%] w-[10%] -translate-x-1/2 pb-1 text-white shadow-md'
-              : 'h-28 flex-1 pb-2 text-slate-700 sm:h-32'
-            const color = down ? (sharp ? 'bg-sky-600' : 'bg-sky-200') : (sharp ? 'bg-slate-900' : 'bg-white')
-            return (
-              <button
-                type="button"
-                key={key}
-                aria-label={label}
-                aria-keyshortcuts={key}
-                aria-pressed={down}
-                className={`flex touch-none flex-col items-center justify-end rounded-b-lg text-sm font-semibold focus-visible:ring-2 focus-visible:ring-sky-500 ${shape} ${color}`}
-                style={sharp ? { left: `${notes.slice(0, i).filter(name => !name.includes('♯')).length * 100 / 7}%` } : undefined}
-                onPointerDown={event => {
-                  if (event.button !== 0) return
-                  event.currentTarget.setPointerCapture(event.pointerId)
-                  press(event.pointerId, note)
-                }}
-                onPointerUp={event => release(event.pointerId)}
-                onPointerCancel={event => release(event.pointerId)}
-                onLostPointerCapture={event => release(event.pointerId)}
-                onKeyDown={event => {
-                  if (event.key === ' ' || event.key === 'Enter') {
-                    event.preventDefault()
-                    press('focus', note)
-                  }
-                }}
-                onKeyUp={event => {
-                  if (event.key === ' ' || event.key === 'Enter') release('focus')
-                }}
-                onBlur={() => release('focus')}
-              >
-                {!sharp && <span className="text-xs font-normal text-slate-500">{label}</span>}
-                {key.toUpperCase()}
-              </button>
-            )
-          })}
-        </div>
-      ))}
-    </div>
-  )
+type Props = {
+  keys: Keys
+  held: number[]
+  letters: boolean
+  press: (input:number,note:number,velocity?:number)=>void
+  release: (input:number)=>void
+}
+export function Keyboard({ keys, held, letters, press, release }:Props) {
+  const focusId = -99
+  return <div className="piano" role="group" aria-label="Teclado de piano"
+    onContextMenu={e => e.preventDefault()}
+    onPointerMove={e => {
+      if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+      const button = document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLButtonElement>('[data-note]')
+      if (button && e.currentTarget.contains(button)) press(e.pointerId,Number(button.dataset.note))
+      else release(e.pointerId)
+    }}
+    onPointerUp={e => release(e.pointerId)} onPointerCancel={e => release(e.pointerId)}
+    onLostPointerCapture={e => release(e.pointerId)}>
+    {keys.map(({ note, label, center, width, black, letter }) =>
+      <button key={note} className={black ? 'black key' : 'white key'}
+        style={{ left: (100*(center-width/2))+'%', width: width*100+'%' }}
+        data-note={note} aria-label={label} aria-keyshortcuts={letter} aria-pressed={held.includes(note)}
+        onPointerDown={e => {
+          if (e.button !== 0) return
+          e.preventDefault()
+          e.currentTarget.parentElement!.setPointerCapture(e.pointerId)
+          press(e.pointerId, note, e.pointerType === 'pen' ? Math.max(.15,e.pressure) : .78)
+        }}
+        onKeyDown={e => {
+          if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press(focusId,note) }
+        }}
+        onKeyUp={e => { if (e.key === 'Enter') release(focusId) }}
+        onBlur={() => release(focusId)}>
+        {label.startsWith('C') && !black && <small>{label}</small>}
+        {letters && letter && <span>{letter}</span>}
+      </button>
+    )}
+  </div>
 }

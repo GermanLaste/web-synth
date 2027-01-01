@@ -1,122 +1,41 @@
-import { useEffect, useRef } from 'react'
+import {useEffect,useRef} from 'react'
 
-interface VisualizerProps {
-  analyserNode: AnalyserNode | null
-  active: boolean
-}
-
-const CANVAS_WIDTH = 520
-const CANVAS_HEIGHT = 180
-
-export function Visualizer({ analyserNode, active }: VisualizerProps) {
-  const waveformRef = useRef<HTMLCanvasElement | null>(null)
-  const spectrumRef = useRef<HTMLCanvasElement | null>(null)
-  const frameRef = useRef<number | null>(null)
-
-  useEffect(() => {
-    if (!analyserNode || !active) {
-      if (frameRef.current) {
-        cancelAnimationFrame(frameRef.current)
-        frameRef.current = null
+export function Visualizer({analyserNode,active}:{analyserNode:AnalyserNode|null,active:boolean}) {
+  const wave = useRef<HTMLCanvasElement>(null)
+  const spectrum = useRef<HTMLCanvasElement>(null)
+  useEffect(()=>{
+    const a=wave.current!.getContext('2d'), b=spectrum.current!.getContext('2d')
+    if(!a || !b) return
+    a.strokeStyle='#5be5c1'
+    b.fillStyle='#5be5c1'
+    a.lineWidth=2
+    const time = new Uint8Array(analyserNode?.fftSize??1024)
+    const fft = new Uint8Array(time.length/2)
+    time.fill(128)
+    let frame=0
+    function draw(){
+      if(!a || !b) return
+      analyserNode?.getByteTimeDomainData(time)
+      analyserNode?.getByteFrequencyData(fft)
+      a.clearRect(0,0,800,130)
+      b.clearRect(0,0,800,130)
+      a.beginPath()
+      for(let i=0;i<time.length;i+=2) a.lineTo(i/time.length*800,65+(time[i]-128)*1.5)
+      a.stroke()
+      for(let i=0;i<100;i++){
+        const from = Math.floor((i/100)**2 * fft.length)
+        const to = Math.ceil(((i+1)/100)**2 * fft.length)
+        let peak=0
+        for(let j=from;j<to;j++) peak=Math.max(peak,fft[j])
+        b.fillRect(i*8,130,5,-peak/2-2)
       }
-      return undefined
+      if(active) frame=requestAnimationFrame(draw)
     }
-
-    const waveformCanvas = waveformRef.current
-    const spectrumCanvas = spectrumRef.current
-    if (!waveformCanvas || !spectrumCanvas) {
-      return undefined
-    }
-
-    const waveformCtx = waveformCanvas.getContext('2d')
-    const spectrumCtx = spectrumCanvas.getContext('2d')
-    if (!waveformCtx || !spectrumCtx) {
-      return undefined
-    }
-
-    const timeData = new Uint8Array(analyserNode.fftSize)
-    const freqData = new Uint8Array(analyserNode.frequencyBinCount)
-
-    const draw = () => {
-      if (!waveformCtx || !spectrumCtx) {
-        return
-      }
-
-      analyserNode.getByteTimeDomainData(timeData)
-      analyserNode.getByteFrequencyData(freqData)
-
-      waveformCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
-      waveformCtx.fillStyle = '#0f172a'
-      waveformCtx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
-      waveformCtx.lineWidth = 2
-      waveformCtx.strokeStyle = '#38bdf8'
-      waveformCtx.beginPath()
-
-      const sliceWidth = CANVAS_WIDTH / timeData.length
-      let x = 0
-      for (let i = 0; i < timeData.length; i += 1) {
-        const v = timeData[i] / 128.0
-        const y = (v * CANVAS_HEIGHT) / 2
-        if (i === 0) {
-          waveformCtx.moveTo(x, y)
-        } else {
-          waveformCtx.lineTo(x, y)
-        }
-        x += sliceWidth
-      }
-      waveformCtx.stroke()
-
-      spectrumCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
-      spectrumCtx.fillStyle = '#0f172a'
-      spectrumCtx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
-      const barWidth = CANVAS_WIDTH / freqData.length
-
-      for (let i = 0; i < freqData.length; i += 1) {
-        const barHeight = (freqData[i] / 255) * CANVAS_HEIGHT
-        const hue = (i / freqData.length) * 240
-        spectrumCtx.fillStyle = `hsl(${hue}, 85%, 65%)`
-        spectrumCtx.fillRect(i * barWidth, CANVAS_HEIGHT - barHeight, barWidth, barHeight)
-      }
-
-      frameRef.current = requestAnimationFrame(draw)
-    }
-
-    frameRef.current = requestAnimationFrame(draw)
-
-    return () => {
-      if (frameRef.current) {
-        cancelAnimationFrame(frameRef.current)
-        frameRef.current = null
-      }
-    }
-  }, [analyserNode, active])
-
-  return (
-    <section className="grid min-w-0 grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-1">
-      <div className="rounded-3xl border border-slate-200 min-w-0 bg-slate-950/90 p-3 sm:p-4 shadow-sm">
-        <div className="mb-3 flex items-center justify-between text-xs sm:text-sm text-slate-300">
-          <span>Oscilloscope</span>
-          <span className="hidden sm:inline">{active ? 'Live' : 'Idle'}</span>
-        </div>
-        <canvas
-          ref={waveformRef}
-          width={CANVAS_WIDTH}
-          height={CANVAS_HEIGHT}
-          className="w-full rounded-2xl bg-slate-950"
-        />
-      </div>
-      <div className="rounded-3xl border border-slate-200 min-w-0 bg-slate-950/90 p-3 sm:p-4 shadow-sm">
-        <div className="mb-3 flex items-center justify-between text-xs sm:text-sm text-slate-300">
-          <span>Spectrum FFT</span>
-          <span className="hidden sm:inline">{active ? 'Dynamic' : 'Static'}</span>
-        </div>
-        <canvas
-          ref={spectrumRef}
-          width={CANVAS_WIDTH}
-          height={CANVAS_HEIGHT}
-          className="w-full rounded-2xl bg-slate-950"
-        />
-      </div>
-    </section>
-  )
+    if(active || !analyserNode) draw()
+    return ()=>cancelAnimationFrame(frame)
+  },[analyserNode,active])
+  return <div className="scopes">
+    <div>Onda<canvas ref={wave} width="800" height="130"/></div>
+    <div>Espectro de frecuencias<canvas ref={spectrum} width="800" height="130"/></div>
+  </div>
 }
