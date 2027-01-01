@@ -53,7 +53,7 @@ Este documento reúne el alcance vigente. Las especificaciones antiguas de `.spe
 
 ## Verificación y continuación del trabajo
 
-La rama `feat/websynth-piano-midi` parte de `a9046a9`. El proyecto de [WebSynth en Vercel](https://web-synth-sigma.vercel.app/) está conectado a `main`.
+El 1 de enero de 2027 se integró `feat/websynth-piano-midi` en `main` desde la base `a9046a9`. La versión [`4ba56f0`](https://github.com/GermanLaste/web-synth/commit/4ba56f004cc92f2d3d6bf72e037d500add873cbe) se publicó en [WebSynth en Vercel](https://web-synth-sigma.vercel.app/). Los siguientes despliegues de producción se generan desde `main`.
 
 **Comprobado localmente**
 
@@ -62,11 +62,16 @@ La rama `feat/websynth-piano-midi` parte de `a9046a9`. El proyecto de [WebSynth 
 - Audio renderizado en contexto offline de Edge a 48 kHz. Señal de los nueve presets, límite de voces, corte de emergencia y validación JSON.
 - Entradas simuladas de MIDI, pedal y desconexión. Prueba integrada de acorde, cambio de preset, conexión virtual, guardado, recuperación, enlace prellenado y lectura de una respuesta simulada de GitHub.
 - El 1 de enero de 2027 pasaron las siete pruebas de `npm test` en Edge. Incluyen el límite MIDI 127 a +3 octavas, la cancelación del arrastre y del pedal con Esc, la vuelta del analizador al silencio, la interrupción de la preescucha, la desconexión MIDI y la validación de publicaciones.
-- La vista previa protegida de Vercel pidió iniciar sesión. Desde la compilación local, Comunidad obtuvo HTTP 200 y una lista vacía de GitHub. El enlace de compartir conservó el título y el JSON hasta el inicio de sesión. No se envió ningún issue.
+
+**Comprobado en producción**
+
+- Vercel confirmó el despliegue y el sitio público sirvió el mismo archivo JavaScript que la compilación local. Pasaron las siete pruebas de navegador contra la URL pública.
+- Se verificó el diseño a 320, 390, 768 y 1440 píxeles de ancho. En la vista móvil emulada se tocaron tres notas simultáneas, se deslizó un dedo y se liberaron todas las notas.
+- Comunidad obtuvo HTTP 200 y una lista vacía de GitHub tanto en local como en producción. El enlace de compartir conservó el título y el JSON hasta el inicio de sesión. No se creó ningún issue.
 
 **Próximas comprobaciones**
 
-1. Verificar la publicación en producción y, con una sesión abierta de GitHub, revisar el formulario de publicación sin enviarlo.
+1. Con una sesión abierta de GitHub, revisar el formulario de publicación sin enviarlo.
 2. Probar en pantalla táctil y con un controlador MIDI físico cuando estén disponibles. Evaluar de oído los pianos, especialmente en registros extremos. Los objetivos de 60 FPS y menos de 20 ms de latencia requieren mediciones en hardware real.
 3. Si cambia el código, repetir `npm run lint` y `npm test`. Este último incluye `npm run build`. Actualizar esta sección al cerrar cada comprobación.
 

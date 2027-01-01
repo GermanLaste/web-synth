@@ -4,6 +4,8 @@ Piano MIDI y sintetizador polifónico para el navegador. Tocá con el teclado de
 
 [Abrir la versión publicada](https://web-synth-sigma.vercel.app/) · [Requisitos y pruebas](./PROJECT.md)
 
+[![WebSynth con la escena Lago, el piano de 49 teclas y los controles de sonido](./preview.png)](https://web-synth-sigma.vercel.app/)
+
 ## Para empezar
 
 1. Mantené **Z + C + B** para tocar un do mayor. Usá **Espacio** como pedal y **Esc** para silenciar las voces.
